@@ -35,7 +35,7 @@ The Command Center is an Electron + React application with a Python FastAPI even
 ### 1. Clone the repo
 
 ```bash
-git clone https://github.com/cainrelated/command-center-app.git
+git clone https://github.com/rellyinthecloud/command-center-app.git
 cd command-center-app
 ```
 
