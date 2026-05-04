@@ -25,34 +25,45 @@ from tools import (
 )
 
 def main():
-    print("Initializing Security Orchestrator Test...")
+    print(f"Initializing {os.path.basename(__file__)}...")
     
-    # This automatically starts the server if needed and opens the browser!
-    harness = TestHarness(agent_id="security_orchestrator")
+    harness = TestHarness(agent_id="orchestrator")
     
-    # 1. Diagnostics
-    harness.run_tool_test("Registry Load", lambda: {"registry_keys": list(AGENT_REGISTRY.keys())})
-    time.sleep(0.5) # Slight delay for visual effect in UI
+    # 1. Self-Diagnosis & Tooling
+    harness.run_tool_test("{agent_name} Registry Integrity", 
+                          lambda: {"registry_keys": list(AGENT_REGISTRY.keys())}, 
+                          iterations=5, stagger=1.5)
     
-    harness.run_tool_test("Check All Agents Health", check_all_agents)
-    time.sleep(0.5)
+    harness.run_tool_test("{agent_name} Internal Health Check", 
+                          check_all_agents, 
+                          iterations=5, stagger=1.5)
     
-    harness.run_tool_test("Check Specific Agent (tooling)", check_agent_health, agent_id="tooling")
-    time.sleep(0.5)
+    # 2. Peer Agent Connectivity (Cross-Agent Logic)
+    # Orchestrator must be able to reach these core agents
+    for peer in ["discovery", "squad_manager", "tooling"]:
+        harness.run_tool_test(f"Connectivity: {{agent_name}} -> {peer.replace('_', ' ').title()}", 
+                              check_agent_health, 
+                              agent_id=peer, 
+                              iterations=3, stagger=1.5)
     
-    # 2. Operational Tools
-    harness.run_tool_test("Get Wireless Interfaces", get_wireless_interfaces)
-    time.sleep(0.5)
+    # 3. Operational Capability
+    harness.run_tool_test("{agent_name} Wireless Interface Access", 
+                          get_wireless_interfaces, 
+                          iterations=5, stagger=1.5)
     
-    harness.run_tool_test("List Active Squads", list_active_squads)
-    time.sleep(0.5)
+    harness.run_tool_test("{agent_name} Squad Listing Capability", 
+                          list_active_squads, 
+                          iterations=5, stagger=1.5)
     
-    harness.run_tool_test("Nmap Ping Scan (localhost)", run_nmap_scan, target="127.0.0.1", profile="ping")
+    harness.run_tool_test("{agent_name} Network Probing (Nmap)", 
+                          run_nmap_scan, 
+                          target="127.0.0.1", profile="ping",
+                          iterations=3, stagger=1.5)
     
-    # Run the AI QA evaluation on the results
+    # Final AI Evaluation and Total Accuracy
     harness.finish_and_evaluate()
     
-    print("\nTest run complete. Check your browser for the dashboard view!")
+    print("\nTest run complete.")
 
 if __name__ == "__main__":
     main()
