@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-05-02T23:58:57.824576",
+  "disaster_states_loaded": 10,
+  "water_sites_found": 4,
+  "profiles_scored": 0,
+  "target_states": [
+    "TX",
+    "AZ",
+    "FL",
+    "CO",
+    "NC",
+    "TN",
+    "NM",
+    "NV",
+    "UT",
+    "ID"
+  ]
+}
