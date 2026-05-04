@@ -30,28 +30,60 @@ def send_event(agent_id, test_name, status, details):
     )
     urllib.request.urlopen(req, timeout=2)
 
+# Mapping of UI IDs to actual directory names in /agents/
+DIRECTORY_MAP = {
+    "orchestrator": "security-orchestrator",
+    "squad_manager": "squad-manager-agent",
+    "offensive_orchestrator": "offensive-orchestrator-agent",
+    "tooling": "tooling-agent",
+    "environment_manager": "environment-manager-agent",
+    "command_center": "command-center-agent",
+    "discovery": "discovery-agent",
+    "fingerprinting": "fingerprinting-agent",
+    "offensive_scan_detector": "scan-detector-agent",
+    "traffic_analysis": "traffic-analysis-agent",
+    "vuln_assessment": "vuln-assessment-agent",
+    "neutralization": "neutralization-agent",
+    "forensics": "forensics-agent",
+    "ble_attacker": "ble-attacker-agent",
+    "wifi_attacker": "wifi-attacker-agent",
+    "iot_exploiter": "iot-exploiter-agent",
+    "data_viz": "data-viz-agent"
+}
+
 def main():
     if len(sys.argv) < 2:
         print("Usage: python audit_agent.py <agent_name>")
         sys.exit(1)
         
-    agent_name = sys.argv[1]
+    agent_id = sys.argv[1]
     
     # Notify UI we are starting the blind audit
-    send_event(agent_name, "Blind Logic Audit (Qwen)", "RUNNING", "Reading source code and analyzing via Qwen3.5:4b...")
+    send_event(agent_id, "Blind Logic Audit (Qwen)", "RUNNING", "Reading source code and analyzing via Qwen3.5:4b...")
     
-    # Find the agent's code. Agents are named like `discovery-agent` or `security-orchestrator`
-    agent_dir = os.path.join(project_root, "agents", agent_name)
+    # Resolve directory name
+    dir_name = DIRECTORY_MAP.get(agent_id, agent_id)
+    agent_dir = os.path.join(project_root, "agents", dir_name)
+    
     if not os.path.exists(agent_dir):
-        # try adding '-agent'
-        agent_dir = os.path.join(project_root, "agents", f"{agent_name}-agent")
-        if not os.path.exists(agent_dir):
-            send_event(agent_name, "Blind Logic Audit (Qwen)", "FAIL", f"Could not find directory for agent {agent_name}.")
-            sys.exit(1)
+        # try adding '-agent' as a last resort fallback
+        if not dir_name.endswith("-agent"):
+            agent_dir = os.path.join(project_root, "agents", f"{dir_name}-agent")
+            
+    if not os.path.exists(agent_dir):
+        send_event(agent_id, "Blind Logic Audit (Qwen)", "FAIL", f"Could not find directory for agent {agent_id} at {agent_dir}.")
+        sys.exit(1)
             
     # Combine the agent's python files
     code = ""
-    for py_file in glob.glob(os.path.join(agent_dir, "app", "*.py")):
+    # We look for .py files in /app/ or the root of the agent folder
+    search_paths = [
+        os.path.join(agent_dir, "app", "*.py"),
+        os.path.join(agent_dir, "*.py")
+    ]
+    
+    for path_glob in search_paths:
+        for py_file in glob.glob(path_glob):
         try:
             with open(py_file, 'r') as f:
                 code += f"\n# --- {os.path.basename(py_file)} ---\n"

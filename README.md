@@ -103,6 +103,32 @@ npm run dev
 
 ---
 
+## Manual Testing Dashboard (WISMAS Test Canvas)
+
+The system includes a dedicated Electron-based testing canvas for manually validating agent behavior and performing AI-driven logic audits.
+
+### 1. Launch the Dashboard
+To start the dashboard in **Manual Mode** (idle, waiting for your input):
+```bash
+python3 agents/tests/launch_dashboard.py
+```
+*Note: A desktop icon `WISMAS_Test_Canvas.desktop` is also provided in the root for one-click access.*
+
+### 2. Manual Agent Testing
+Once the dashboard is open:
+1. Select an agent from the **Sidebar**.
+2. Review the **Professed Logic** (loaded from `agent_logic.json`).
+3. Click the **Play** button to manually trigger the agent's Python test suite.
+4. Results will stream in real-time to the canvas.
+
+### 3. AI Blind Logic Audit
+You can perform a side-by-side comparison of an agent's **professed logic** vs. its **actual source code** using the integrated Qwen 3.5:4b model:
+1. Click **"Audit Logic"** on any agent's logic pane.
+2. The system will read the agent's raw Python files and provide a structural critique.
+3. This is powered by **Ollama**. Ensure Ollama is running locally.
+
+---
+
 ## Project Structure
 
 ```
