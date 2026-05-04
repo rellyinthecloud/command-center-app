@@ -1,0 +1,42 @@
+[
+  {
+    "chain_id": "847a02e7",
+    "name": "test_chain",
+    "status": "complete",
+    "timestamp": "2026-05-03T02:20:36.191655+00:00",
+    "steps": [
+      {
+        "step_index": 0,
+        "agent_id": "tooling",
+        "prompt": "inspect_tools",
+        "status": "dispatched",
+        "escalated_to": ""
+      },
+      {
+        "step_index": 1,
+        "agent_id": "environment_manager",
+        "prompt": "say ok",
+        "status": "dispatched",
+        "escalated_to": ""
+      }
+    ]
+  },
+  {
+    "chain_id": "d1de16f7",
+    "name": "integration_test",
+    "status": "complete",
+    "executed_at": "2026-05-03T02:24:40.200808+00:00",
+    "steps": [
+      {
+        "step_index": 0,
+        "agent_id": "tooling",
+        "tool": "",
+        "prompt": "list available tools briefly",
+        "status": "success",
+        "output": "",
+        "error": "",
+        "escalated_to": ""
+      }
+    ]
+  }
+]

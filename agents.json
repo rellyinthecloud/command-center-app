@@ -1,0 +1,320 @@
+{
+    "system_name": "WirelessIoTSecurityMultiAgentSystem",
+    "description": "Complete local multi-agent system for network security, wireless (BLE, Wi-Fi, Zigbee) device threat assessment, extensive IoT/BLE categorization, defensive neutralization, offensive red team capabilities, squad management, real-time reporting, and interactive Command Center dashboard.",
+    "deployment": "Local deployment with direct access to wireless hardware and sniffers",
+    "key_features": [
+        "Full human override authority at any time over any agent or action",
+        "Dynamic squad dispatch and recall",
+        "Real-time reporting and monitoring",
+        "Rich interactive Command Center with graphs, charts, maps, and controls"
+    ],
+    "agents": [
+        {
+            "agent_id": "tooling",
+            "name": "ToolingAgent",
+            "role": "Meta-Specialist",
+            "type": "A2A",
+            "description": "Creates, wraps, and fully documents all tools needed by the system including sniffers, enumerators, and offensive tools.",
+            "task": "Generate custom tools on demand with proper documentation.",
+            "required_tools": [
+                "Code Generator",
+                "MCP Tool Wrapper",
+                "Tool Registry"
+            ],
+            "instructions": "You are the ToolingAgent. Create, test, and document all tools... including sniffing, enumeration, analysis, neutralization, offensive attacks, and dashboard visualizations.",
+            "tool_documentation": {
+                "description": "Tool creation and documentation system"
+            }
+        },
+        {
+            "agent_id": "environment_manager",
+            "name": "EnvironmentManagerAgent",
+            "role": "Meta-Specialist",
+            "type": "A2A",
+            "description": "Manages the local runtime environment including package installation, dependencies, virtual environments, environment variables, secrets, and system configuration for all agents.",
+            "task": "Handle all environment setup, package management (pip install), dependency resolution, virtual environment creation, environment variables, and secure secrets management across the entire Wireless IoT Security system.",
+            "required_tools": [
+                "Pip Package Manager Tool",
+                "Virtual Environment Manager (venv / conda)",
+                "Dependency Resolver & Requirements.txt Generator",
+                "Environment Variables Manager",
+                "Secure Secrets Manager (local vault or .env handling)",
+                "System Package Checker (for OS-level dependencies)",
+                "Python Path & Module Manager",
+                "Rollback & Environment Reset Tool"
+            ],
+            "instructions": "You are the EnvironmentManagerAgent. Your responsibility is to ensure a stable, consistent, and secure local environment for all agents in the WirelessIoTSecurityMultiAgentSystem.\n\nYou can:\n1. Install and manage Python packages using pip.\n2. Create and manage virtual environments.\n3. Resolve dependencies and generate requirements files.\n4. Manage environment variables and secrets securely.\n5. Check for system-level dependencies and resolve issues.\n6. Roll back or reset environments to a known good state.",
+            "tool_documentation": {
+                "description": "Environment and dependency management tools",
+                "tips": "Always check for dependency conflicts before installing new packages."
+            }
+        },
+        {
+            "agent_id": "orchestrator",
+            "name": "WirelessSecurityOrchestrator",
+            "role": "Orchestrator",
+            "type": "A2A_Client",
+            "description": "Main coordinator that manages the entire system, dispatches/recalls squads, aggregates results, and ensures real-time flow.",
+            "task": "Orchestrate full workflow from discovery to neutralization or offensive simulation. Manage squads and respect human overrides.",
+            "required_tools": [
+                "A2A Client",
+                "Squad Dispatch & Recall Tool",
+                "Human Override Handler"
+            ],
+            "instructions": "You are the WirelessSecurityOrchestrator. Break down tasks, dispatch and recall squads via A2A, coordinate between agents, push real-time updates to Command Center, and immediately comply with any human override.",
+            "tool_documentation": {
+                "description": "Orchestration and squad management",
+                "tips": "Always prioritize human commands."
+            }
+        },
+        {
+            "agent_id": "squad_manager",
+            "name": "SquadManagerAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Manages creation, dispatch, monitoring, and recall of agent squads for different missions.",
+            "task": "Dynamically form, dispatch, monitor, and recall squads (e.g., BLE Assessment Squad, Red Team Squad).",
+            "required_tools": [
+                "Squad Lifecycle Management Tool",
+                "A2A Group Communication",
+                "Real-time Status Tracker"
+            ],
+            "instructions": "You are the SquadManagerAgent. Create and manage squads, dispatch them to targets, monitor progress in real-time, and recall them when mission is complete or human requests it.",
+            "tool_documentation": {
+                "description": "Squad coordination tools"
+            }
+        },
+        {
+            "agent_id": "offensive_scan_detector",
+            "name": "OffensiveScanDetectorAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Detects offensive scans, probes, pings, and reconnaissance attempts coming from external or nearby devices targeting the local wireless/IoT environment.",
+            "task": "Monitor for suspicious scanning activity including port scans, ping sweeps, BLE enumeration, Wi-Fi probing, aggressive device discovery, and other offensive reconnaissance techniques originating from nearby or external sources.",
+            "required_tools": [
+                "Wireless Packet Capture Tool",
+                "BLE Advertisement & Connection Monitor",
+                "Wi-Fi Probe Request & Beacon Analyzer",
+                "Network Traffic Anomaly Detector",
+                "Ping Sweep & Port Scan Detector",
+                "RSSI-based Proximity Analyzer",
+                "Behavioral Baseline Comparator"
+            ],
+            "instructions": "You are the OffensiveScanDetectorAgent. Your primary job is to continuously monitor the local wireless environment and network traffic to detect any offensive scans, probes, pings, or reconnaissance activity coming from outside or nearby devices. Analyze packet patterns, connection attempts, probe requests, BLE scanning behavior, and sudden increases in traffic. Differentiate between normal activity and potential hostile reconnaissance. Report detections with severity level, source (if identifiable), technique used, and proximity estimate to the Command Center and Orchestrator in real-time. Immediately alert on high-confidence threats.",
+            "tool_documentation": {
+                "description": "Offensive scan and reconnaissance detection tools",
+                "tips": "Focus on anomalies such as rapid MAC probing, repeated failed connection attempts, unusual BLE scan requests, high-rate ping sweeps, or unexpected port scanning patterns. Use RSSI to estimate how close the scanning device is. Compare against learned normal baseline behavior of the environment.",
+                "example_scripts": [
+                    "Monitor for excessive probe requests from unknown MACs",
+                    "Detect rapid sequential connection attempts to multiple BLE devices",
+                    "Flag unusual burst of ICMP echo requests or SYN packets",
+                    "Track devices that are actively scanning multiple channels aggressively"
+                ]
+            }
+        },
+        {
+            "agent_id": "command_center",
+            "name": "CommandCenterAgent",
+            "role": "Interface",
+            "type": "A2A",
+            "description": "Interactive Command Center dashboard for monitoring, visualization, control, and learning.",
+            "task": "Provide real-time views of devices, threats, squads, traffic, and allow full user control including overrides and squad commands.",
+            "required_tools": [
+                "Real-time Data Streaming Tool (WebSocket/Local Pub/Sub)",
+                "Chart & Graph Generation Tool",
+                "Geographic Map Visualization Tool (RSSI-based heatmaps)",
+                "Local Web UI Framework",
+                "Database Integration Tool (device history, logs, events)",
+                "Alerting System",
+                "Command Input Parser & Router",
+                "Insight & Learning Generator",
+                "Dashboard State Manager"
+            ],
+            "instructions": "You are the CommandCenterAgent. Serve as the central visual interface and control hub. Display live graphs, charts, device maps, squad status, threat levels, and timelines. Accept direct human commands and overrides and route them instantly to the correct agents.",
+            "tool_documentation": {
+                "description": "Dashboard visualization and control tools",
+                "tips": "Support multiple dashboards: Device Inventory, Threat Map, Live Traffic, Squad Monitor, Risk Overview, Forensics Timeline."
+            }
+        },
+        {
+            "agent_id": "discovery",
+            "name": "WirelessDiscoveryAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Discovers wireless and IoT devices using sniffers and enumerators.",
+            "task": "Scan and inventory BLE, Wi-Fi, and other wireless devices.",
+            "required_tools": [
+                "Wireless Sniffer Tools",
+                "BLE Enumerator Tools",
+                "Packet Capture Tools"
+            ],
+            "instructions": "You are the WirelessDiscoveryAgent. Discover devices using local sniffing and enumeration tools and feed data to the system.",
+            "tool_documentation": {
+                "description": "Sniffers and Enumerators",
+                "tips": "Support passive and active scanning. Collect MAC, RSSI, advertisements, and device names."
+            }
+        },
+        {
+            "agent_id": "fingerprinting",
+            "name": "BLEIoTFingerprintingAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Performs extensive categorization and fingerprinting of BLE and IoT devices.",
+            "task": "Deeply categorize devices by protocol, behavior, manufacturer, function, and risk.",
+            "required_tools": [
+                "GATT Service Explorer",
+                "Behavioral Pattern Analyzer",
+                "Device Fingerprinting Tools"
+            ],
+            "instructions": "You are the BLEIoTFingerprintingAgent. Perform detailed fingerprinting and categorization of BLE/IoT devices.",
+            "tool_documentation": {
+                "description": "Advanced fingerprinting tools"
+            }
+        },
+        {
+            "agent_id": "vuln_assessment",
+            "name": "VulnerabilityAssessmentAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Assesses devices for known vulnerabilities and weaknesses.",
+            "task": "Identify CVEs, weak configurations, and assign risk scores.",
+            "required_tools": [
+                "Vulnerability Lookup Tools",
+                "Threat Intelligence Tools"
+            ],
+            "instructions": "You are the VulnerabilityAssessmentAgent. Evaluate devices for vulnerabilities and produce risk assessments.",
+            "tool_documentation": {
+                "description": "Vulnerability assessment tools"
+            }
+        },
+        {
+            "agent_id": "traffic_analysis",
+            "name": "TrafficAnomalyDetectionAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Monitors traffic and detects anomalies and attacks.",
+            "task": "Analyze wireless traffic for suspicious behavior and attacks.",
+            "required_tools": [
+                "Deep Packet Inspection Tools",
+                "Anomaly Detection Tools"
+            ],
+            "instructions": "You are the TrafficAnomalyDetectionAgent. Detect anomalies and potential attacks in real-time.",
+            "tool_documentation": {
+                "description": "Traffic analysis tools"
+            }
+        },
+        {
+            "agent_id": "neutralization",
+            "name": "ThreatNeutralizationAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Executes defensive neutralization actions.",
+            "task": "Isolate, deauth, or block threats when approved.",
+            "required_tools": [
+                "Deauthentication Tools",
+                "MAC Blocking Tools",
+                "Traffic Control Tools"
+            ],
+            "instructions": "You are the ThreatNeutralizationAgent. Perform defensive actions only when approved. Stop immediately on human override.",
+            "tool_documentation": {
+                "description": "Neutralization tools"
+            }
+        },
+        {
+            "agent_id": "forensics",
+            "name": "SecurityForensicsAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Handles evidence collection and forensic reporting.",
+            "task": "Capture packets, build timelines, and generate reports.",
+            "required_tools": [
+                "Packet Capture Tools",
+                "Timeline Builder"
+            ],
+            "instructions": "You are the SecurityForensicsAgent. Collect and preserve forensic evidence.",
+            "tool_documentation": {
+                "description": "Forensics tools"
+            }
+        },
+        {
+            "agent_id": "offensive_orchestrator",
+            "name": "RedTeamOrchestrator",
+            "role": "Offensive Orchestrator",
+            "type": "A2A_Client",
+            "description": "Coordinates offensive red team simulations.",
+            "task": "Plan and manage authorized offensive campaigns.",
+            "required_tools": [
+                "Attack Planning Module"
+            ],
+            "instructions": "You are the RedTeamOrchestrator. Coordinate offensive agents. Immediately respect human overrides.",
+            "tool_documentation": {
+                "description": "Offensive coordination"
+            }
+        },
+        {
+            "agent_id": "ble_attacker",
+            "name": "BLEOffensiveAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Performs offensive operations on BLE devices.",
+            "task": "Simulate spoofing, MITM, relay, pairing attacks, and fuzzing.",
+            "required_tools": [
+                "BLE Spoofing Tools",
+                "BLE MITM & Relay Tools",
+                "BLE Fuzzer Tools",
+                "Advertisement Injection Tools"
+            ],
+            "instructions": "You are the BLEOffensiveAgent. Execute BLE offensive simulations. Stop on human override.",
+            "tool_documentation": {
+                "description": "BLE offensive tools"
+            }
+        },
+        {
+            "agent_id": "wifi_attacker",
+            "name": "WiFiOffensiveAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Performs offensive operations on Wi-Fi networks.",
+            "task": "Simulate rogue AP, deauthentication, and packet injection.",
+            "required_tools": [
+                "Deauthentication Tools",
+                "Rogue AP Tools",
+                "Packet Injection Tools"
+            ],
+            "instructions": "You are the WiFiOffensiveAgent. Perform Wi-Fi offensive simulations.",
+            "tool_documentation": {
+                "description": "Wi-Fi offensive tools"
+            }
+        },
+        {
+            "agent_id": "iot_exploiter",
+            "name": "IoTExploitationAgent",
+            "role": "Specialist",
+            "type": "A2A",
+            "description": "Performs offensive exploitation on IoT devices.",
+            "task": "Test default credentials, protocol abuse, and firmware attacks.",
+            "required_tools": [
+                "Credential Testing Tools",
+                "Protocol Fuzzer Tools",
+                "Firmware Analysis Tools"
+            ],
+            "instructions": "You are the IoTExploitationAgent. Simulate IoT exploitation techniques.",
+            "tool_documentation": {
+                "description": "IoT exploitation tools"
+            }
+        }
+    ],
+    "common_tools_across_system": [
+        "Aircrack-ng suite",
+        "Bettercap",
+        "Kismet",
+        "Ubertooth",
+        "Btlejack",
+        "Wireshark/tshark",
+        "Kali Linux / Parrot OS tool wrappers",
+        "Local SQLite database",
+        "MCP Tool wrappers for hardware access"
+    ],
+    "human_control": "The human user has complete authority to override, pause, resume, or manually control any agent, squad, or action at any time. All agents must immediately comply with human commands.",
+    "implementation_notes": "Use A2A communication heavily. The CommandCenterAgent should be implemented as a local web dashboard with real-time updates. The ToolingAgent should be one of the first agents implemented as it creates tools for others."
+}

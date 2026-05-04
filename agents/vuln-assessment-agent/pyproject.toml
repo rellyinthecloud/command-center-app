@@ -1,0 +1,47 @@
+[project]
+name = "vuln-assessment-agent"
+version = "0.1.0"
+description = ""
+authors = [{name = "Tandemwork", email = "cainrelated@gmail.com"}]
+dependencies = [
+    "google-adk[extensions]>=1.27.0,<2.0.0",
+    "a2a-sdk~=0.3.22",
+    "nest-asyncio>=1.6.0,<2.0.0",
+]
+requires-python = ">=3.11,<3.14"
+
+[dependency-groups]
+dev = ["pytest>=8.3.4,<9.0.0"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+[tool.ruff.lint]
+select = ["E","F","W","I","B","UP","RUF"]
+ignore = ["E501","B006"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+pythonpath = "."
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.agents-cli]
+name = "vuln-assessment-agent"
+description = "ReAct agent with A2A protocol [experimental]"
+base_template = "adk_a2a"
+agent_directory = "app"
+generated_at = "2026-04-30T00:00:00.000000+00:00"
+acli_version = "0.1.1"
+
+[tool.agents-cli.create_params]
+deployment_target = "none"
+session_type = "in_memory"
+cicd_runner = "skip"
+include_data_ingestion = false
+is_a2a = true
+datastore = "none"

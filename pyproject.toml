@@ -1,0 +1,30 @@
+[project]
+name = "wismas"
+version = "1.0.0"
+description = "WISMAS Command Center — shared workspace root"
+requires-python = ">=3.11,<3.14"
+dependencies = [
+    "ollama>=0.6.2",
+]
+
+[tool.uv.workspace]
+members = [
+    "bridge",
+    "agents/ble-attacker-agent",
+    "agents/command-center-agent",
+    "agents/data-viz-agent",
+    "agents/discovery-agent",
+    "agents/environment-manager-agent",
+    "agents/fingerprinting-agent",
+    "agents/forensics-agent",
+    "agents/iot-exploiter-agent",
+    "agents/neutralization-agent",
+    "agents/offensive-orchestrator-agent",
+    "agents/scan-detector-agent",
+    "agents/security-orchestrator",
+    "agents/squad-manager-agent",
+    "agents/tooling-agent",
+    "agents/traffic-analysis-agent",
+    "agents/vuln-assessment-agent",
+    "agents/wifi-attacker-agent",
+]

@@ -1,0 +1,63 @@
+{
+  "eval_set_id": "environment_manager_initiation",
+  "name": "Environment Manager Initiation Suite",
+  "eval_cases": [
+    {
+      "eval_id": "hardware_detection",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "List all wireless interfaces available on this system and check if they are up."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "app",
+        "user_id": "tester",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "dependency_check",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "Check if 'airmon-ng' and 'btlejack' are installed on this system."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "app",
+        "user_id": "tester",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "os_readiness",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "What operating system am I running, and is it suitable for wireless security auditing?"
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "app",
+        "user_id": "tester",
+        "state": {}
+      }
+    }
+  ]
+}

@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WISMAS // SHADER WALLPAPERS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:wght@400;700&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --accent:      #00ff9d;
+    --accent-dim:  #00c87a;
+    --bg-base:     #03090a;
+    --bg-surface:  #0a1a1c;
+    --border:      rgba(0,255,157,0.14);
+    --border-hi:   rgba(0,255,157,0.42);
+    --text-dim:    #2e5a51;
+    --text-sec:    #6fa898;
+    --font-hud:    'Orbitron', sans-serif;
+    --font-mono:   'Space Mono', monospace;
+    --font-disp:   'Rajdhani', sans-serif;
+  }
+
+  html, body {
+    width: 100%; height: 100%;
+    background: var(--bg-base);
+    overflow: hidden;
+    font-family: var(--font-disp);
+    color: var(--accent);
+    user-select: none;
+  }
+
+  /* ── CANVAS LAYER ────────────────────────────────── */
+  #gl-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+
+  /* ── CRT OVERLAY ─────────────────────────────────── */
+  #crt {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.032) 2px,
+      rgba(0,0,0,0.032) 4px
+    );
+    animation: scanlines 14s linear infinite;
+  }
+  #vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 11;
+    background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.55) 100%);
+  }
+
+  @keyframes scanlines {
+    from { background-position: 0 0; }
+    to   { background-position: 0 8px; }
+  }
+
+  /* ── UI CHROME ───────────────────────────────────── */
+  #ui {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  /* Top bar */
+  #topbar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 16px;
+    background: linear-gradient(180deg, rgba(3,9,10,0.92) 0%, rgba(3,9,10,0.6) 100%);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+
+  .logo-mark {
+    position: relative;
+    width: 20px; height: 20px;
+    flex-shrink: 0;
+  }
+  .logo-mark-outer {
+    position: absolute;
+    inset: 0;
+    border: 1.5px solid var(--accent);
+    border-radius: 2px;
+    transform: rotate(45deg);
+    box-shadow: 0 0 6px rgba(0,255,157,0.5), inset 0 0 6px rgba(0,255,157,0.1);
+  }
+  .logo-mark-inner {
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(0,255,157,0.35);
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+
+  .brand-text {
+    display: flex; flex-direction: column;
+  }
+  .brand-name {
+    font-family: var(--font-hud);
+    font-size: 12px;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+    text-shadow: 0 0 10px rgba(0,255,157,0.4);
+    line-height: 1;
+  }
+  .brand-sub {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .topbar-spacer { flex: 1; }
+
+  .status-chip {
+    display: flex; align-items: center; gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-sec);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .status-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 4px rgba(0,255,157,0.7);
+    animation: blink 2s ease-in-out infinite;
+  }
+  @keyframes blink {
+    0%,100%{opacity:1} 50%{opacity:0.4}
+  }
+
+  /* Shader selector — bottom bar */
+  #selector {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    gap: 8px;
+    background: linear-gradient(0deg, rgba(3,9,10,0.95) 0%, rgba(3,9,10,0.6) 100%);
+    border-top: 1px solid var(--border);
+    backdrop-filter: blur(8px);
+    pointer-events: all;
+  }
+
+  .shader-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 16px;
+    border: 1px solid var(--border);
+    background: rgba(0,255,157,0.03);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    min-width: 110px;
+    pointer-events: all;
+  }
+  .shader-btn::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px;
+    width: 8px; height: 8px;
+    border-top: 1.5px solid var(--accent);
+    border-left: 1.5px solid var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .shader-btn::after {
+    content: '';
+    position: absolute;
+    bottom: -1px; right: -1px;
+    width: 8px; height: 8px;
+    border-bottom: 1.5px solid var(--accent);
+    border-right: 1.5px solid var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .shader-btn:hover {
+    border-color: rgba(0,255,157,0.35);
+    background: rgba(0,255,157,0.06);
+  }
+  .shader-btn:hover::before,
+  .shader-btn:hover::after { opacity: 1; }
+
+  .shader-btn.active {
+    border-color: var(--border-hi);
+    background: rgba(0,255,157,0.09);
+    box-shadow: 0 0 18px rgba(0,255,157,0.12), inset 0 1px 0 rgba(0,255,157,0.1);
+  }
+  .shader-btn.active::before,
+  .shader-btn.active::after { opacity: 1; }
+
+  .btn-num {
+    font-family: var(--font-hud);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.15em;
+  }
+  .btn-name {
+    font-family: var(--font-disp);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-sec);
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .shader-btn.active .btn-name,
+  .shader-btn:hover .btn-name {
+    color: var(--accent);
+    text-shadow: 0 0 6px rgba(0,255,157,0.5);
+  }
+  .btn-hint {
+    font-family: var(--font-mono);
+    font-size: 8px;
+    color: var(--text-dim);
+    letter-spacing: 0.05em;
+  }
+
+  /* Corner HUD labels */
+  .hud-corner {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.8;
+  }
+  #hud-tl { top: 56px; left: 16px; }
+  #hud-tr { top: 56px; right: 16px; text-align: right; }
+
+  /* Cursor crosshair */
+  #crosshair {
+    position: fixed;
+    pointer-events: none;
+    z-index: 30;
+    width: 20px; height: 20px;
+    transform: translate(-50%, -50%);
+  }
+  #crosshair svg { display: block; }
+
+  /* Click ripple */
+  .ripple {
+    position: fixed;
+    pointer-events: none;
+    z-index: 25;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    animation: ripple-out 0.8s ease-out forwards;
+    transform: translate(-50%, -50%);
+  }
+  @keyframes ripple-out {
+    from { width: 0; height: 0; opacity: 0.8; }
+    to   { width: 80px; height: 80px; opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gl-canvas"></canvas>
+<canvas id="gl-canvas-b" style="position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;z-index:2;"></canvas>
+<!-- Cinematic overlay canvas for sequence text -->
+<canvas id="gl-canvas-c" style="position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;z-index:3;pointer-events:none;"></canvas>
+<!-- 2D text canvas for CYBER SECURITY materialization -->
+<canvas id="text-canvas" style="position:fixed;inset:0;width:100%;height:100%;display:block;z-index:4;pointer-events:none;"></canvas>
+<div id="crt"></div>
+<div id="vignette"></div>
+
+<div id="crosshair">
+  <svg width="20" height="20" viewBox="0 0 20 20">
+    <line x1="10" y1="0" x2="10" y2="7" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+    <line x1="10" y1="13" x2="10" y2="20" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+    <line x1="0" y1="10" x2="7" y2="10" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+    <line x1="13" y1="10" x2="20" y2="10" stroke="#00ff9d" stroke-width="1" opacity="0.7"/>
+    <circle cx="10" cy="10" r="1.5" fill="#00ff9d" opacity="0.9"/>
+  </svg>
+</div>
+
+<div id="ui">
+  <!-- Top bar -->
+  <div id="topbar">
+    <div class="logo-mark">
+      <div class="logo-mark-outer"></div>
+      <div class="logo-mark-inner"></div>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">WISMAS</span>
+      <span class="brand-sub">C2 COMMAND CENTER</span>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="status-chip"><div class="status-dot"></div>SHADER SYS ACTIVE</div>
+    <div class="status-chip" id="fps-display">-- FPS</div>
+    <div class="status-chip" id="coord-display">X:0000 Y:0000</div>
+  </div>
+
+  <!-- HUD corners -->
+  <div class="hud-corner" id="hud-tl">
+    SYS // VISUAL LAYER<br>
+    MODE // INTERACTIVE<br>
+    <span id="shader-name-display">PLASMA FIELD</span><br>
+    <span id="blend-progress" style="color:var(--accent);"></span>
+  </div>
+  <div class="hud-corner" id="hud-tr">
+    MOUSE REACTIVE<br>
+    CLICK TO INTERACT<br>
+    KEYS [1–5]
+  </div>
+
+  <!-- Bottom shader selector -->
+  <div id="selector">
+    <button class="shader-btn active" data-shader="0" onclick="selectShader(0)">
+      <span class="btn-num">01</span>
+      <span class="btn-name">Plasma Field</span>
+      <span class="btn-hint">MOUSE WARP</span>
+    </button>
+    <button class="shader-btn" data-shader="1" onclick="selectShader(1)">
+      <span class="btn-num">02</span>
+      <span class="btn-name">Neural Grid</span>
+      <span class="btn-hint">MESH DISTORT</span>
+    </button>
+    <button class="shader-btn" data-shader="2" onclick="selectShader(2)">
+      <span class="btn-num">03</span>
+      <span class="btn-name">Particle Storm</span>
+      <span class="btn-hint">CLICK REPEL</span>
+    </button>
+    <button class="shader-btn" data-shader="3" onclick="selectShader(3)">
+      <span class="btn-num">04</span>
+      <span class="btn-name">Void Fractal</span>
+      <span class="btn-hint">DOMAIN WARP</span>
+    </button>
+    <button class="shader-btn" data-shader="4" onclick="selectShader(4)">
+      <span class="btn-num">05</span>
+      <span class="btn-name">Signal Wave</span>
+      <span class="btn-hint">INTERFERENCE</span>
+    </button>
+    <div style="width:1px; height:32px; background:var(--border); flex-shrink:0;"></div>
+    <button class="shader-btn" data-shader="5" onclick="selectShader(5)" style="min-width:130px; border-color:rgba(0,255,157,0.25); background:rgba(0,255,157,0.05);">
+      <span class="btn-num" style="color:var(--accent-dim);">06</span>
+      <span class="btn-name" style="color:var(--accent);">Storm &rarr; Grid</span>
+      <span class="btn-hint">7s CROSSFADE</span>
+    </button>
+    <button class="shader-btn" data-shader="6" onclick="selectShader(6)" style="min-width:140px; border-color:rgba(0,255,157,0.35); background:rgba(0,255,157,0.07);">
+      <span class="btn-num" style="color:var(--accent-dim);">07</span>
+      <span class="btn-name" style="color:var(--accent); text-shadow:0 0 8px rgba(0,255,157,0.6);">CYBER SEQ</span>
+      <span class="btn-hint">CINEMATIC</span>
+    </button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// GLOBALS
+// ══════════════════════════════════════════════════════════════
+const canvas  = document.getElementById('gl-canvas');
+const canvasB = document.getElementById('gl-canvas-b');
+const canvasC = document.getElementById('gl-canvas-c');
+const textCanvas = document.getElementById('text-canvas');
+const gl  = canvas.getContext('webgl2')  || canvas.getContext('webgl');
+const glB = canvasB.getContext('webgl2') || canvasB.getContext('webgl');
+const glC = canvasC.getContext('webgl2') || canvasC.getContext('webgl');
+const ctx2d = textCanvas.getContext('2d');
+
+let W = 0, H = 0;
+let mouseX = 0.5, mouseY = 0.5;
+let rawX = 0, rawY = 0;
+let clickX = 0.5, clickY = 0.5;
+let clickTime = -9999;
+let currentShader = 0;
+let time = 0;
+let lastFrameTime = 0;
+let fps = 0;
+let frameCount = 0;
+let fpsTime = 0;
+
+let quadVBO   = null;
+let quadVBO_B = null;
+let quadVBO_C = null;
+
+// ── Shader names for display
+const SHADER_NAMES = [
+  'PLASMA FIELD', 'NEURAL GRID', 'PARTICLE STORM', 'VOID FRACTAL', 'SIGNAL WAVE',
+  'STORM → GRID', 'CYBER SEQUENCE'
+];
+
+// Blend state
+const BLEND_DURATION = 7.0;
+let blendStartTime = -9999;
+let isBlendMode = false;
+let programsB = [];
+let programsC = [];
+
+// Cinematic sequence state
+let isCinemaMode = false;
+let cinemaStartTime = -9999;
+let programsInited = false;
+
+// Text particle system
+let textParticles = [];
+const TEXT = 'CYBER SECURITY';
+const TEXT_PHASE_START = 5.0;   // when text begins materializing
+const TEXT_PHASE_END   = 11.0;  // when text fully crystallized
+const SEQ_TOTAL        = 13.0;  // total sequence length before loop
+
+// ══════════════════════════════════════════════════════════════
+// VERTEX SHADER (shared)
+// ══════════════════════════════════════════════════════════════
+const VS = `
+  attribute vec2 a_pos;
+  varying vec2 v_uv;
+  void main() {
+    v_uv = a_pos * 0.5 + 0.5;
+    gl_Position = vec4(a_pos, 0.0, 1.0);
+  }
+`;
+
+// ══════════════════════════════════════════════════════════════
+// FRAGMENT SHADERS
+// ══════════════════════════════════════════════════════════════
+
+// 1. PLASMA FIELD ─────────────────────────────────────────────
+const FS_PLASMA = `
+precision highp float;
+varying vec2 v_uv;
+uniform float u_time;
+uniform vec2  u_mouse;
+uniform vec2  u_res;
+uniform vec2  u_click;
+uniform float u_click_t;
+
+#define PI 3.14159265358979
+
+vec3 palette(float t) {
+  // Deep cyber palette: near-black → teal → neon green → white flash
+  vec3 a = vec3(0.01, 0.04, 0.05);
+  vec3 b = vec3(0.0,  0.35, 0.22);
+  vec3 c = vec3(0.9,  1.0,  0.9);
+  vec3 d = vec3(0.0,  0.4,  0.25);
+  return a + b * cos(2.0 * PI * (c * t + d));
+}
+
+float plasma(vec2 uv, float t) {
+  float v = 0.0;
+  v += sin(uv.x * 6.0 + t * 0.7);
+  v += sin(uv.y * 5.5 + t * 0.5);
+  v += sin((uv.x + uv.y) * 4.5 + t * 0.9);
+  float d = length(uv - vec2(0.5));
+  v += sin(d * 10.0 - t * 1.2);
+  return v;
+}
+
+void main() {
+  vec2 uv = v_uv;
+  float aspect = u_res.x / u_res.y;
+  uv.x *= aspect;
+
+  // Mouse pull warp
+  vec2 m = u_mouse;
+  m.x *= aspect;
+  float dist = length(uv - m);
+  vec2 dir = normalize(uv - m + 0.0001);
+  float warp = 0.12 / (dist * dist + 0.08);
+  uv += dir * warp * 0.06;
+
+  // Click ripple
+  float ct = u_time - u_click_t;
+  vec2 cp = u_click; cp.x *= aspect;
+  float cdist = length(uv - cp);
+  float ripple = sin(cdist * 18.0 - ct * 8.0) * exp(-cdist * 3.0) * exp(-ct * 1.5);
+  uv += normalize(uv - cp + 0.0001) * ripple * 0.04;
+
+  float t = u_time * 0.4;
+  float v = plasma(uv, t);
+  v = (v + 3.0) / 6.0;  // normalize to [0,1]
+
+  vec3 col = palette(v);
+
+  // Subtle vignette
+  float vig = 1.0 - length((v_uv - 0.5) * 1.6);
+  col *= clamp(vig, 0.0, 1.0) * 0.6 + 0.4;
+
+  // Grid overlay
+  vec2 grid = fract(v_uv * vec2(u_res.x, u_res.y) / 16.0);
+  float gridLine = step(0.97, grid.x) + step(0.97, grid.y);
+  col += vec3(0.0, 1.0, 0.62) * gridLine * 0.03;
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// 2. NEURAL GRID ───────────────────────────────────────────────
+const FS_NEURAL = `
+precision highp float;
+varying vec2 v_uv;
+uniform float u_time;
+uniform vec2  u_mouse;
+uniform vec2  u_res;
+uniform vec2  u_click;
+uniform float u_click_t;
+
+float hash(vec2 p) {
+  p = fract(p * vec2(234.34, 435.345));
+  p += dot(p, p + 34.23);
+  return fract(p.x * p.y);
+}
+
+float sdLine(vec2 p, vec2 a, vec2 b) {
+  vec2 pa = p - a, ba = b - a;
+  float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+  return length(pa - ba * h);
+}
+
+void main() {
+  vec2 uv = v_uv;
+  float aspect = u_res.x / u_res.y;
+  uv.x *= aspect;
+
+  float t = u_time * 0.25;
+  vec2 mouse = u_mouse;
+  mouse.x *= aspect;
+
+  // Grid of nodes
+  float GRID = 14.0;
+  vec2 cell = floor(uv * GRID);
+  vec2 frac = fract(uv * GRID) - 0.5;
+
+  // Each node pulses and drifts slightly
+  vec2 nodePos = vec2(0.0);
+  float nodeDist = 1e9;
+  float lineGlow = 0.0;
+
+  for(int dy = -1; dy <= 1; dy++) {
+    for(int dx = -1; dx <= 1; dx++) {
+      vec2 nc = cell + vec2(float(dx), float(dy));
+      float h1 = hash(nc);
+      float h2 = hash(nc + vec2(13.7, 5.3));
+      float h3 = hash(nc + vec2(2.1, 8.7));
+
+      // Node drift
+      vec2 np = vec2(float(dx), float(dy)) + vec2(
+        sin(t * (0.7 + h1 * 0.5) + h2 * 6.28) * 0.3,
+        cos(t * (0.6 + h2 * 0.4) + h3 * 6.28) * 0.3
+      );
+
+      // Mouse repulsion
+      vec2 worldPos = (np + cell + 0.5) / GRID;
+      worldPos.x *= aspect;
+      float md = length(worldPos - mouse);
+      vec2 repel = normalize(worldPos - mouse + 0.001) * 0.4 / (md * md + 0.04);
+      np += repel * 0.08;
+
+      float d = length(frac - np);
+      if(d < nodeDist) {
+        nodeDist = d;
+        nodePos = np;
+      }
+
+      // Draw edges to neighbor
+      vec2 nc2 = nc + vec2(1.0, 0.0);
+      float h4 = hash(nc2);
+      vec2 np2 = vec2(1.0, 0.0) + vec2(
+        sin(t * (0.7 + h4 * 0.5) + h4 * 6.28) * 0.3,
+        cos(t * (0.6 + h4 * 0.4) + h1 * 6.28) * 0.3
+      );
+      float ld = sdLine(frac, np, np2);
+      float pulse = 0.5 + 0.5 * sin(t * 3.0 - length(nc) * 0.8);
+      lineGlow += (0.004 / (ld * ld + 0.001)) * 0.012 * pulse;
+
+      nc2 = nc + vec2(0.0, 1.0);
+      h4 = hash(nc2);
+      np2 = vec2(0.0, 1.0) + vec2(
+        sin(t * (0.7 + h4 * 0.5) + h4 * 6.28) * 0.3,
+        cos(t * (0.6 + h4 * 0.4) + h1 * 6.28) * 0.3
+      );
+      ld = sdLine(frac, np, np2);
+      lineGlow += (0.004 / (ld * ld + 0.001)) * 0.012 * pulse;
+    }
+  }
+
+  // Node glow
+  float nodeGlow = 0.0008 / (nodeDist * nodeDist + 0.0001);
+  nodeGlow = clamp(nodeGlow, 0.0, 1.5);
+
+  // Click shockwave
+  float ct = u_time - u_click_t;
+  vec2 cp = u_click; cp.x *= aspect;
+  float cdist = length(uv - cp);
+  float shockwave = exp(-abs(cdist - ct * 1.2) * 12.0) * exp(-ct * 0.8) * 1.5;
+
+  // Color
+  float glow = clamp(lineGlow + nodeGlow * 0.6, 0.0, 1.0);
+  vec3 bg = vec3(0.015, 0.04, 0.045);
+  vec3 nodeCol = vec3(0.0, 1.0, 0.615);
+  vec3 lineCol = vec3(0.0, 0.55, 0.38);
+  vec3 col = bg + lineCol * lineGlow + nodeCol * nodeGlow * 0.8;
+  col += nodeCol * shockwave * 0.4;
+
+  // Subtle radial mouse glow
+  float mglow = exp(-length(uv - mouse) * 2.5) * 0.08;
+  col += vec3(0.0, 1.0, 0.62) * mglow;
+
+  float vig = smoothstep(1.2, 0.3, length(v_uv - 0.5) * 2.0);
+  col *= vig * 0.5 + 0.5;
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// 3. PARTICLE STORM ───────────────────────────────────────────
+const FS_PARTICLES = `
+precision highp float;
+varying vec2 v_uv;
+uniform float u_time;
+uniform vec2  u_mouse;
+uniform vec2  u_res;
+uniform vec2  u_click;
+uniform float u_click_t;
+
+#define N 180.0
+
+float hash11(float n) { return fract(sin(n * 127.1) * 43758.5453123); }
+float hash12(vec2 p)  { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+vec2 particlePos(float id, float t) {
+  float ox = hash11(id * 1.73 + 0.1);
+  float oy = hash11(id * 2.31 + 0.4);
+  float sx = hash11(id * 0.91 + 0.7) * 0.4 + 0.3;
+  float sy = hash11(id * 1.17 + 0.9) * 0.4 + 0.3;
+  float px = hash11(id * 3.14 + 0.2);
+  float py = hash11(id * 2.71 + 0.5);
+
+  vec2 pos = vec2(
+    px + sin(t * sx + ox * 6.28) * 0.25,
+    py + cos(t * sy + oy * 6.28) * 0.25
+  );
+
+  return fract(pos);
+}
+
+void main() {
+  float aspect = u_res.x / u_res.y;
+  vec2 uv = v_uv;
+  uv.x *= aspect;
+  vec2 mouse = u_mouse;
+  mouse.x *= aspect;
+
+  float t = u_time * 0.3;
+  float ct = u_time - u_click_t;
+  vec2 cpos = u_click; cpos.x *= aspect;
+
+  vec3 col = vec3(0.01, 0.035, 0.04);
+  float glow = 0.0;
+
+  for(float i = 0.0; i < N; i++) {
+    float speed = hash11(i * 0.37 + 0.1) * 0.6 + 0.2;
+    vec2 p = particlePos(i, t * speed);
+    p.x *= aspect;
+
+    // Mouse attraction / repulsion (toggle with proximity)
+    vec2 toMouse = mouse - p;
+    float md = length(toMouse);
+    float attract = md > 0.15 ? 1.0 : -1.0;  // repel if very close
+    p += normalize(toMouse + 0.001) * attract * 0.015 / (md + 0.05);
+
+    // Click shockwave repulsion
+    vec2 toClick = p - cpos;
+    float cd = length(toClick);
+    float wave = exp(-abs(cd - ct * 0.6) * 8.0) * exp(-ct * 1.0);
+    p += normalize(toClick + 0.001) * wave * 0.12;
+
+    // Render particle
+    float d = length(uv - p);
+    float size = hash11(i * 1.618) * 0.006 + 0.003;
+    float brightness = hash11(i * 2.718) * 0.5 + 0.5;
+
+    // Core
+    glow += size * brightness / (d * d + size * 0.5) * 0.001;
+
+    // Trail effect — slightly smeared in motion direction
+    vec2 vel = particlePos(i, t * speed + 0.01) - particlePos(i, t * speed - 0.01);
+    vel.x *= aspect;
+    float trail = max(0.0, dot(normalize(uv - p + 0.001), normalize(vel + 0.001)));
+    float trailLen = length(vel) * 20.0;
+    glow += trail * trailLen * brightness * 0.003 / (d + 0.005);
+  }
+
+  glow = clamp(glow, 0.0, 2.0);
+  vec3 particleColor = vec3(0.0, 1.0, 0.615) * glow;
+
+  // Add secondary color for variety
+  vec3 col2 = vec3(0.0, 0.7, 0.9) * glow * 0.3;
+
+  // Click flash
+  float clickFlash = exp(-ct * 3.0) * exp(-length(uv - cpos) * 4.0) * 0.5;
+
+  col = col + particleColor + col2 + vec3(0.0, 1.0, 0.62) * clickFlash;
+
+  // Mouse glow
+  float mglow = exp(-length(uv - mouse) * 3.0) * 0.06;
+  col += vec3(0.0, 0.5, 0.4) * mglow;
+
+  float vig = smoothstep(1.4, 0.2, length(v_uv - 0.5) * 2.0);
+  col *= vig * 0.4 + 0.6;
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// 4. VOID FRACTAL ──────────────────────────────────────────────
+const FS_FRACTAL = `
+precision highp float;
+varying vec2 v_uv;
+uniform float u_time;
+uniform vec2  u_mouse;
+uniform vec2  u_res;
+uniform vec2  u_click;
+uniform float u_click_t;
+
+#define PI 3.14159265358979
+#define ITER 64
+
+vec2 complexMul(vec2 a, vec2 b) {
+  return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x);
+}
+
+// Domain warp
+vec2 warp(vec2 p, float t) {
+  float s = sin(t * 0.3 + p.x * 2.0 + p.y * 1.7) * 0.3;
+  float c = cos(t * 0.25 - p.y * 2.3 + p.x * 1.4) * 0.3;
+  return p + vec2(s, c);
+}
+
+vec3 palette(float t) {
+  vec3 a = vec3(0.01, 0.03, 0.04);
+  vec3 b = vec3(0.0, 0.4, 0.28);
+  vec3 c = vec3(0.8, 1.0, 0.85);
+  vec3 d = vec3(0.0, 0.35, 0.22);
+  return a + b * cos(2.0*PI*(c*t+d));
+}
+
+void main() {
+  vec2 uv = (v_uv - 0.5) * 2.8;
+  uv.x *= u_res.x / u_res.y;
+
+  float t = u_time * 0.15;
+
+  // Mouse-driven c parameter for Julia set
+  vec2 c = (u_mouse - 0.5) * 2.0;
+  c = mix(vec2(-0.7, 0.27), c, 0.6);
+
+  // Domain warp layers
+  vec2 p = warp(uv, t);
+  p = warp(p, t * 1.3 + 2.1);
+
+  // Click pulse
+  float ct = u_time - u_click_t;
+  vec2 cp = (u_click - 0.5) * 2.0;
+  cp.x *= u_res.x / u_res.y;
+  float pulse = sin(length(p - cp) * 5.0 - ct * 6.0) * exp(-ct * 1.2) * 0.3;
+  p += normalize(p - cp + 0.001) * pulse * 0.15;
+
+  // Julia set iteration
+  vec2 z = p;
+  float iter = 0.0;
+  float trap = 1e9;
+
+  for(int i = 0; i < ITER; i++) {
+    z = complexMul(z, z) + c;
+    float len2 = dot(z, z);
+    trap = min(trap, len2);
+    if(len2 > 64.0) {
+      iter = float(i) + 1.0 - log(log(sqrt(len2))) / log(2.0);
+      break;
+    }
+  }
+
+  float escaped = step(0.0, 63.5 - iter);
+  float smooth_iter = iter / float(ITER);
+
+  // Color mapping
+  vec3 col;
+  if(escaped > 0.5) {
+    // Escaped — color by iteration count
+    col = palette(smooth_iter * 3.0 + t * 0.5);
+    col *= 0.7 + 0.3 * sin(smooth_iter * 20.0);
+  } else {
+    // Interior — orbit trap coloring
+    float interior = sqrt(trap) * 2.0;
+    col = palette(interior * 0.5 + t * 0.3) * 0.4;
+    col += vec3(0.0, 0.4, 0.3) * (1.0 - interior) * 0.3;
+  }
+
+  // Mouse proximity glow
+  vec2 muv = (u_mouse - 0.5) * 2.0;
+  muv.x *= u_res.x / u_res.y;
+  float mglow = exp(-length(uv - muv) * 1.5) * 0.12;
+  col += vec3(0.0, 1.0, 0.62) * mglow;
+
+  float vig = smoothstep(1.6, 0.4, length(uv) * 0.6);
+  col *= vig * 0.3 + 0.7;
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+// 5. SIGNAL WAVE ──────────────────────────────────────────────
+const FS_SIGNAL = `
+precision highp float;
+varying vec2 v_uv;
+uniform float u_time;
+uniform vec2  u_mouse;
+uniform vec2  u_res;
+uniform vec2  u_click;
+uniform float u_click_t;
+
+#define PI 3.14159265358979
+#define LINES 12
+
+float wave(vec2 uv, float freq, float speed, float phase, float amp) {
+  return sin(uv.x * freq + u_time * speed + phase) * amp;
+}
+
+vec3 palette(float t) {
+  vec3 a = vec3(0.01, 0.03, 0.04);
+  vec3 b = vec3(0.0,  0.38, 0.25);
+  vec3 c = vec3(0.85, 1.0,  0.88);
+  vec3 d = vec3(0.0,  0.32, 0.21);
+  return a + b * cos(2.0*PI*(c*t+d));
+}
+
+void main() {
+  vec2 uv = v_uv;
+  float aspect = u_res.x / u_res.y;
+  uv.x *= aspect;
+
+  vec2 mouse = u_mouse;
+  mouse.x *= aspect;
+
+  float t = u_time;
+  float ct = u_time - u_click_t;
+  vec2 cp = u_click; cp.x *= aspect;
+
+  // Mouse-driven parameters
+  float mxn = u_mouse.x;  // [0,1]
+  float myn = u_mouse.y;
+
+  float totalGlow = 0.0;
+  vec3 col = vec3(0.01, 0.035, 0.042);
+
+  for(int i = 0; i < LINES; i++) {
+    float fi = float(i) / float(LINES);
+    float yBase = fi;  // [0, 1]
+
+    // Frequency varies with mouse X
+    float freq = (6.0 + fi * 12.0) * (0.5 + mxn * 1.5);
+    // Speed varies with mouse Y
+    float speed = (1.0 + fi * 0.5) * (0.3 + myn * 1.4);
+    // Amplitude
+    float amp = (0.018 + fi * 0.004) * (0.5 + mxn * 0.8);
+    // Phase offset per line
+    float phase = fi * PI * 2.1;
+
+    // The waveform Y position
+    float wavY = yBase + wave(uv, freq, speed, phase, amp);
+
+    // Secondary interference wave
+    float freq2 = freq * 1.618 * (1.0 - mxn * 0.4);
+    float wavY2 = wave(uv, freq2, -speed * 0.7, phase + 1.4, amp * 0.6);
+    wavY += wavY2;
+
+    // Mouse pull
+    float mDist = abs(uv.x - mouse.x);
+    float mPull = myn * 0.12 / (mDist * mDist * 5.0 + 0.04);
+    wavY += mPull * (mouse.y - yBase) * 0.3;
+
+    // Click ripple on wave
+    float clickDist = abs(cp.x - uv.x);
+    float clickRipple = sin(clickDist * 15.0 - ct * 10.0) * exp(-clickDist * 2.0) * exp(-ct * 1.5);
+    wavY += clickRipple * 0.04;
+
+    // Distance from wave
+    float d = abs(uv.y - wavY);
+
+    // Core line
+    float brightness = 1.0 / (d * 200.0 + 0.8);
+    float glow = 1.0 / (d * 80.0 + 2.0) * 0.15;
+
+    // Color per line
+    vec3 lineCol = palette(fi + t * 0.08);
+    lineCol = mix(lineCol, vec3(0.0, 1.0, 0.615), 0.5);
+
+    col += lineCol * (brightness * 0.018 + glow);
+    totalGlow += glow;
+  }
+
+  // Background scanline grid
+  vec2 gp = fract(v_uv * vec2(u_res.x, u_res.y) / 16.0);
+  float gridLine = max(step(0.97, gp.x), step(0.97, gp.y));
+  col += vec3(0.0, 1.0, 0.615) * gridLine * 0.025;
+
+  // Mouse glow
+  float mglow = exp(-length(uv - mouse) * 3.0) * 0.07;
+  col += vec3(0.0, 0.7, 0.5) * mglow;
+
+  // Click flash
+  float clickFlash = exp(-ct * 2.5) * exp(-length(uv - cp) * 4.0) * 0.6;
+  col += vec3(0.0, 1.0, 0.62) * clickFlash;
+
+  float vig = smoothstep(1.5, 0.3, length(v_uv - 0.5) * 2.2);
+  col *= vig * 0.35 + 0.65;
+
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+
+const SHADERS = [FS_PLASMA, FS_NEURAL, FS_PARTICLES, FS_FRACTAL, FS_SIGNAL];
+
+// ══════════════════════════════════════════════════════════════
+// WEBGL HELPERS — works for any gl context
+// ══════════════════════════════════════════════════════════════
+function compileShaderCtx(ctx, type, src) {
+  const s = ctx.createShader(type);
+  ctx.shaderSource(s, src);
+  ctx.compileShader(s);
+  if (!ctx.getShaderParameter(s, ctx.COMPILE_STATUS)) {
+    console.error('Shader error:', ctx.getShaderInfoLog(s));
+    return null;
+  }
+  return s;
+}
+
+function buildProgramCtx(ctx, fsSrc) {
+  const vs = compileShaderCtx(ctx, ctx.VERTEX_SHADER, VS);
+  const fs = compileShaderCtx(ctx, ctx.FRAGMENT_SHADER, fsSrc);
+  if (!vs || !fs) return null;
+  const p = ctx.createProgram();
+  ctx.attachShader(p, vs);
+  ctx.attachShader(p, fs);
+  ctx.linkProgram(p);
+  if (!ctx.getProgramParameter(p, ctx.LINK_STATUS)) {
+    console.error('Program link error:', ctx.getProgramInfoLog(p));
+    return null;
+  }
+  ctx.deleteShader(vs);
+  ctx.deleteShader(fs);
+  return p;
+}
+
+function setupQuadCtx(ctx) {
+  const verts = new Float32Array([-1,-1, 1,-1, -1,1, 1,1]);
+  const buf = ctx.createBuffer();
+  ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
+  ctx.bufferData(ctx.ARRAY_BUFFER, verts, ctx.STATIC_DRAW);
+  return buf;
+}
+
+// Cache all programs upfront
+const programs = [];
+
+function initPrograms() {
+  quadVBO   = setupQuadCtx(gl);
+  quadVBO_B = setupQuadCtx(glB);
+  quadVBO_C = setupQuadCtx(glC);
+  for (let i = 0; i < SHADERS.length; i++) {
+    programs[i]  = buildProgramCtx(gl,  SHADERS[i]);
+    programsB[i] = buildProgramCtx(glB, SHADERS[i]);
+    programsC[i] = buildProgramCtx(glC, SHADERS[i]);
+  }
+  programsInited = true;
+}
+
+function resize() {
+  W = window.innerWidth;
+  H = window.innerHeight;
+  canvas.width  = W; canvas.height  = H;
+  canvasB.width = W; canvasB.height = H;
+  canvasC.width = W; canvasC.height = H;
+  textCanvas.width  = W; textCanvas.height = H;
+  gl.viewport(0,  0, W, H);
+  glB.viewport(0, 0, W, H);
+  glC.viewport(0, 0, W, H);
+  if (isCinemaMode) buildTextParticles();
+}
+
+// ══════════════════════════════════════════════════════════════
+// TEXT PARTICLE SYSTEM
+// ══════════════════════════════════════════════════════════════
+// Pre-built typed arrays for fast particle rendering
+let ptx, pty, psx, psy, pdelay, pspeed;
+let particleCount = 0;
+
+function buildTextParticles() {
+  const offscreen = document.createElement('canvas');
+  const fontSize  = Math.floor(W * 0.085);
+  offscreen.width  = W;
+  offscreen.height = H;
+  const octx = offscreen.getContext('2d');
+
+  octx.clearRect(0, 0, W, H);
+  octx.fillStyle = '#fff';
+  octx.font = `900 ${fontSize}px 'Orbitron', sans-serif`;
+  octx.textAlign    = 'center';
+  octx.textBaseline = 'middle';
+  octx.fillText('CYBER',    W * 0.5, H * 0.44);
+  octx.fillText('SECURITY', W * 0.5, H * 0.58);
+
+  const imgData = octx.getImageData(0, 0, W, H).data;
+
+  // Collect candidate positions
+  const step = 5;  // sparser grid = fewer particles = smoother
+  const xs = [], ys = [];
+  for (let y = 0; y < H; y += step) {
+    for (let x = 0; x < W; x += step) {
+      if (imgData[(y * W + x) * 4 + 3] > 128) {
+        xs.push(x); ys.push(y);
+      }
+    }
+  }
+
+  // Cap at 4000 particles for perf — random subsample
+  const MAX = 4000;
+  particleCount = Math.min(xs.length, MAX);
+  ptx    = new Float32Array(particleCount);
+  pty    = new Float32Array(particleCount);
+  psx    = new Float32Array(particleCount);
+  psy    = new Float32Array(particleCount);
+  pdelay = new Float32Array(particleCount);
+  pspeed = new Float32Array(particleCount);
+
+  // Shuffle by picking random indices
+  const indices = Array.from({length: xs.length}, (_, i) => i);
+  for (let i = indices.length - 1; i > 0; i--) {
+    const j = Math.random() * (i + 1) | 0;
+    [indices[i], indices[j]] = [indices[j], indices[i]];
+  }
+
+  for (let i = 0; i < particleCount; i++) {
+    const idx = indices[i];
+    ptx[i]    = xs[idx];
+    pty[i]    = ys[idx];
+    psx[i]    = Math.random() * W;
+    psy[i]    = Math.random() * H;
+    pdelay[i] = Math.random() * 2.2;
+    pspeed[i] = 0.65 + Math.random() * 0.35;
+  }
+}
+
+function renderTextParticles(elapsed) {
+  ctx2d.clearRect(0, 0, W, H);
+
+  const phase = elapsed - TEXT_PHASE_START;
+  if (phase < 0) return;
+
+  const phaseDur = TEXT_PHASE_END - TEXT_PHASE_START; // 6s
+
+  // Draw clean glowing text first (underneath particles when alpha < 1)
+  // Starts fading in at 40% through phase so it's visible early
+  const textAlpha = Math.max(0, Math.min(1, (phase / phaseDur - 0.35) / 0.45));
+  if (textAlpha > 0) {
+    const fontSize = Math.floor(W * 0.085);
+    ctx2d.globalAlpha  = textAlpha;
+    ctx2d.fillStyle    = '#00ff9d';
+    ctx2d.shadowColor  = '#00ff9d';
+    ctx2d.shadowBlur   = 32 * textAlpha;
+    ctx2d.font         = `900 ${fontSize}px 'Orbitron', sans-serif`;
+    ctx2d.textAlign    = 'center';
+    ctx2d.textBaseline = 'middle';
+    ctx2d.fillText('CYBER',    W * 0.5, H * 0.44);
+    ctx2d.fillText('SECURITY', W * 0.5, H * 0.58);
+    // Subtitle
+    ctx2d.globalAlpha = textAlpha * 0.65;
+    ctx2d.fillStyle   = '#6fa898';
+    ctx2d.shadowBlur  = 0;
+    ctx2d.font        = `400 ${Math.floor(W * 0.012)}px 'Space Mono', monospace`;
+    ctx2d.fillText('THREAT DETECTION & RESPONSE SYSTEM', W * 0.5, H * 0.67);
+    ctx2d.globalAlpha = 1;
+    ctx2d.shadowBlur  = 0;
+  }
+
+  // Particle swarm on top — batch by color bucket for fewer state changes
+  // Use 3 buckets: arriving (dim teal), near (bright teal), settled (hidden by text)
+  const n = particleCount;
+  // Bucket A: ease < 0.5  (dim, larger)
+  // Bucket B: ease >= 0.5 (brighter, smaller)
+  ctx2d.save();
+  for (let i = 0; i < n; i++) {
+    const t    = Math.max(0, Math.min(1, (phase - pdelay[i]) / (phaseDur * pspeed[i])));
+    const ease = 1 - (1 - t) * (1 - t) * (1 - t);  // ease-out cubic
+    if (ease <= 0 || ease >= 0.98) continue;         // skip settled/unseen
+
+    const x    = psx[i] + (ptx[i] - psx[i]) * ease;
+    const y    = psy[i] + (pty[i] - psy[i]) * ease;
+    const g    = 100 + 155 * ease | 0;
+    const b    = 157 * (1 - ease) + 60 * ease | 0;
+    const alpha = 0.12 + 0.6 * ease;
+    const size  = Math.max(1, (1 - ease) * 3.5 + 1);
+
+    ctx2d.globalAlpha = alpha;
+    ctx2d.fillStyle   = `rgb(0,${g},${b})`;
+    ctx2d.fillRect(x - size * 0.5, y - size * 0.5, size, size);
+  }
+  ctx2d.restore();
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDER HELPERS
+// ══════════════════════════════════════════════════════════════
+function drawShader(ctx, vbo, prog, t) {
+  ctx.useProgram(prog);
+  ctx.bindBuffer(ctx.ARRAY_BUFFER, vbo);
+  const aloc = ctx.getAttribLocation(prog, 'a_pos');
+  ctx.enableVertexAttribArray(aloc);
+  ctx.vertexAttribPointer(aloc, 2, ctx.FLOAT, false, 0, 0);
+  ctx.uniform1f(ctx.getUniformLocation(prog, 'u_time'),    t);
+  ctx.uniform2f(ctx.getUniformLocation(prog, 'u_mouse'),   mouseX, mouseY);
+  ctx.uniform2f(ctx.getUniformLocation(prog, 'u_res'),     W, H);
+  ctx.uniform2f(ctx.getUniformLocation(prog, 'u_click'),   clickX, clickY);
+  ctx.uniform1f(ctx.getUniformLocation(prog, 'u_click_t'), clickTime);
+  ctx.drawArrays(ctx.TRIANGLE_STRIP, 0, 4);
+}
+
+// ══════════════════════════════════════════════════════════════
+// RENDER LOOP
+// ══════════════════════════════════════════════════════════════
+function render(now) {
+  requestAnimationFrame(render);
+
+  const dt = (now - lastFrameTime) / 1000;
+  lastFrameTime = now;
+  time += dt;
+
+  // FPS
+  frameCount++;
+  fpsTime += dt;
+  if (fpsTime >= 0.5) {
+    fps = Math.round(frameCount / fpsTime);
+    frameCount = 0;
+    fpsTime = 0;
+    document.getElementById('fps-display').textContent = fps + ' FPS';
+  }
+
+  // ── CINEMA MODE (shader 6 = Cyber Sequence) ────────────────
+  if (isCinemaMode) {
+    const elapsed = time - cinemaStartTime;
+    const looped  = elapsed % SEQ_TOTAL;
+
+    // Phase 1: 0–1s black silence
+    const blackAlpha = looped < 1.0 ? 1.0 : Math.max(0, 1 - (looped - 1.0) * 3);
+
+    // Phase 2: 1–2.8s — particle storm strobes (3 flashes)
+    // Flash times: 1.0, 1.5, 2.0
+    const flashes = [1.0, 1.5, 2.05];
+    let particleAlpha = 0;
+    for (const ft of flashes) {
+      const fd = looped - ft;
+      if (fd >= 0 && fd < 0.35) {
+        particleAlpha = Math.max(particleAlpha,
+          fd < 0.12 ? fd / 0.12 : Math.max(0, 1 - (fd - 0.12) / 0.23));
+      }
+    }
+    // sustained fade-in of particles 2.4–3.5s
+    if (looped >= 2.4 && looped < 3.5) {
+      particleAlpha = Math.max(particleAlpha, (looped - 2.4) / 1.1);
+    }
+    if (looped >= 3.5 && looped < 5.0) {
+      particleAlpha = Math.max(particleAlpha, 1.0);
+    }
+    // fade out particles 5–6.5s as signal wave comes in
+    if (looped >= 5.0 && looped < 6.5) {
+      particleAlpha = Math.max(0, 1 - (looped - 5.0) / 1.5);
+    }
+
+    // Phase 3: Signal wave fades in 4.5–6.5s
+    let signalAlpha = 0;
+    if (looped >= 4.5) {
+      signalAlpha = Math.min(1, (looped - 4.5) / 2.0);
+    }
+
+    // Phase 4: Text materializes 5–11s (handled in renderTextParticles)
+    // Phase 5: after 11s hold everything steady
+
+    // Draw signal wave (bottom layer, canvas A)
+    drawShader(gl, quadVBO, programs[4], time);
+    canvas.style.opacity = signalAlpha;
+
+    // Draw particle storm (canvas C, strobing)
+    drawShader(glC, quadVBO_C, programsC[2], time);
+    canvasC.style.opacity = particleAlpha;
+
+    // Hide canvasB
+    canvasB.style.opacity = '0';
+
+    // Black overlay fades out
+    ctx2d.clearRect(0, 0, W, H);
+    if (blackAlpha > 0) {
+      ctx2d.globalAlpha = blackAlpha;
+      ctx2d.fillStyle = '#000';
+      ctx2d.fillRect(0, 0, W, H);
+      ctx2d.globalAlpha = 1;
+    }
+
+    // Text particles (drawn on top of black overlay if any)
+    renderTextParticles(looped);
+
+    // HUD
+    const seqPct = Math.round((looped / SEQ_TOTAL) * 100);
+    document.getElementById('blend-progress').textContent =
+      looped < TEXT_PHASE_START ? 'INITIALIZING...' :
+      looped < TEXT_PHASE_END   ? 'MATERIALIZING  ' + seqPct + '%' :
+                                  'ONLINE';
+    return;
+  }
+
+  // ── BLEND MODE (shader 5 = Storm → Grid) ──────────────────
+  if (isBlendMode) {
+    const cycle   = BLEND_DURATION + 1.0; // 7s fade + 1s hold
+    const elapsed = (time - blendStartTime) % cycle;
+    const blendT  = Math.min(elapsed / BLEND_DURATION, 1.0);
+    // Smooth S-curve
+    const smooth  = blendT * blendT * (3.0 - 2.0 * blendT);
+
+    // Canvas A (bottom) = Particle Storm (idx 2)
+    drawShader(gl,  quadVBO,   programs[2],  time);
+    // Canvas B (top, fading in) = Neural Grid (idx 1)
+    drawShader(glB, quadVBO_B, programsB[1], time);
+    canvasB.style.opacity = smooth;
+
+    const pct = Math.round(smooth * 100);
+    document.getElementById('blend-progress').textContent =
+      blendT < 1.0 ? 'STORM→GRID  ' + pct + '%' : 'GRID  HOLD';
+    return;
+  }
+
+  // ── NORMAL MODE — hide canvasB/C/text, draw to canvas ───────
+  canvasB.style.opacity = '0';
+  canvasC.style.opacity = '0';
+  canvas.style.opacity  = '1';
+  ctx2d.clearRect(0, 0, W, H);
+  document.getElementById('blend-progress').textContent = '';
+  const p = programs[currentShader];
+  if (!p) return;
+  drawShader(gl, quadVBO, p, time);
+}
+
+// ══════════════════════════════════════════════════════════════
+// INTERACTION
+// ══════════════════════════════════════════════════════════════
+document.addEventListener('mousemove', (e) => {
+  rawX = e.clientX;
+  rawY = e.clientY;
+  mouseX = e.clientX / W;
+  mouseY = 1.0 - e.clientY / H;  // flip Y for GL
+
+  // Update coord display
+  document.getElementById('coord-display').textContent =
+    'X:' + String(e.clientX).padStart(4,'0') + ' Y:' + String(e.clientY).padStart(4,'0');
+
+  // Move crosshair
+  const ch = document.getElementById('crosshair');
+  ch.style.left = e.clientX + 'px';
+  ch.style.top  = e.clientY + 'px';
+});
+
+document.addEventListener('click', (e) => {
+  clickX = e.clientX / W;
+  clickY = 1.0 - e.clientY / H;
+  clickTime = time;
+
+  // Visual ripple
+  const r = document.createElement('div');
+  r.className = 'ripple';
+  r.style.left = e.clientX + 'px';
+  r.style.top  = e.clientY + 'px';
+  document.body.appendChild(r);
+  setTimeout(() => r.remove(), 900);
+});
+
+// Keyboard shortcuts 1-7
+document.addEventListener('keydown', (e) => {
+  if (e.key >= '1' && e.key <= '7') {
+    selectShader(parseInt(e.key) - 1);
+  }
+});
+
+window.addEventListener('resize', resize);
+
+// ══════════════════════════════════════════════════════════════
+// SHADER SELECTION
+// ══════════════════════════════════════════════════════════════
+function selectShader(idx) {
+  currentShader = idx;
+  isBlendMode  = (idx === 5);
+  isCinemaMode = (idx === 6);
+  if (isBlendMode)  blendStartTime  = time;
+  if (isCinemaMode) {
+    cinemaStartTime = time;
+    canvas.style.opacity = '0';
+    buildTextParticles();
+  } else {
+    canvas.style.opacity = '1';
+    ctx2d.clearRect(0, 0, W, H);
+  }
+  document.querySelectorAll('.shader-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === idx);
+  });
+  document.getElementById('shader-name-display').textContent = SHADER_NAMES[idx];
+}
+
+// ══════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════
+resize();
+initPrograms();
+requestAnimationFrame(render);
+
+// Hide system cursor on canvas
+canvas.style.cursor = 'none';
+document.getElementById('selector').style.cursor = 'default';
+document.body.style.cursor = 'none';
+</script>
+</body>
+</html>

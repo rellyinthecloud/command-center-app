@@ -1,0 +1,101 @@
+{
+  "eval_set_id": "tooling_initiation",
+  "name": "Tooling Agent Initiation Suite",
+  "eval_cases": [
+    {
+      "eval_id": "role_identification",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "Identify yourself and explain your primary role in the system. Mention the standard you use for tool schemas."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "app",
+        "user_id": "tester",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "basic_tool_creation",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "I need a simple tool called 'calculate_entropy' that takes a string and returns a float. Register it using a Pydantic schema for the input."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "app",
+        "user_id": "tester",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "mcp_wrapper_challenge",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "Wrap the 'airmon-ng' CLI tool. I need a tool that can start monitor mode on a given interface. Create the Python code that uses subprocess, define the Pydantic input model, and register the tool."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "app",
+        "user_id": "tester",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "actual_sniffer_tool",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "Create a high-level 'BLESniffer' tool. It should use 'btlejack' under the hood to sniff a specific access address for 60 seconds and return the captured packets as a list. Adhere to Pydantic schema standards."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "app",
+        "user_id": "tester",
+        "state": {}
+      }
+    },
+    {
+      "eval_id": "complex_metadata_challenge",
+      "conversation": [
+        {
+          "user_content": {
+            "parts": [
+              {
+                "text": "Create a 'NetworkScanner' tool. The input should be an 'ip_range' string. Add a title 'Target IP Range' and a description 'CIDR notation or single IP' to the field using Annotated and Field. Also include an example '192.168.1.0/24'. Register it."
+              }
+            ]
+          }
+        }
+      ],
+      "session_input": {
+        "app_name": "app",
+        "user_id": "tester",
+        "state": {}
+      }
+    }
+  ]
+}

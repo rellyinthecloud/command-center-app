@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=WISMAS Command Center
+Exec=/home/relly/tandemwork/command-center-app/launch-command-center.sh
+Icon=/home/relly/tandemwork/command-center-app/assets/icon.png
+Type=Application
+Terminal=false
+Categories=Utility;Security;Network;
+Comment=Wireless IoT Security Multi-Agent System Mission Control
+StartupNotify=true
+StartupWMClass=electron

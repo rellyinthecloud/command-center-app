@@ -1,0 +1,87 @@
+{
+  "orchestrator": {
+    "role": "System Coordinator (A2A Client)",
+    "description": "The main coordinator that manages the entire system, interprets high-level goals, dispatches squads, aggregates results, and ensures real-time operational flow.",
+    "tools": ["A2A Client", "Squad Dispatch & Recall Tool", "Human Override Handler"]
+  },
+  "squad_manager": {
+    "role": "Specialist",
+    "description": "Dynamically manages the creation, dispatch, monitoring, and recall of agent squads for different complex missions.",
+    "tools": ["Squad Lifecycle Management Tool", "A2A Group Communication", "Real-time Status Tracker"]
+  },
+  "offensive_orchestrator": {
+    "role": "Offensive Orchestrator (A2A Client)",
+    "description": "Coordinates authorized offensive red team simulations and campaigns.",
+    "tools": ["Attack Planning Module"]
+  },
+  "tooling": {
+    "role": "Meta-Specialist",
+    "description": "Creates, wraps, and fully documents all operational tools needed by the system including sniffers, enumerators, and offensive wrappers.",
+    "tools": ["Code Generator", "MCP Tool Wrapper", "Tool Registry"]
+  },
+  "environment_manager": {
+    "role": "Meta-Specialist",
+    "description": "Manages the local runtime environments (virtual environments, packages, secrets) for all agents to ensure a stable ecosystem.",
+    "tools": ["Pip Package Manager", "Virtual Environment Manager", "Dependency Resolver", "Environment Variables/Secrets Manager", "System Package Checker", "Rollback Tool"]
+  },
+  "command_center": {
+    "role": "Interface",
+    "description": "Powers the interactive Command Center dashboard for monitoring, visualization, control, and analytics.",
+    "tools": ["Real-time Data Streaming Tool", "Chart/Graph Generation Tool", "Geographic Map/Heatmap Visualization", "Alerting System", "Command Input Parser", "Dashboard State Manager"]
+  },
+  "discovery": {
+    "role": "Specialist",
+    "description": "Performs sweeping scans to discover and inventory BLE, Wi-Fi, and other wireless IoT devices.",
+    "tools": ["Wireless Sniffer Tools", "BLE Enumerator Tools", "Packet Capture Tools"]
+  },
+  "fingerprinting": {
+    "role": "Specialist",
+    "description": "Deeply categorizes discovered devices by protocol, behavior, manufacturer, function, and risk profile.",
+    "tools": ["GATT Service Explorer", "Behavioral Pattern Analyzer", "Device Fingerprinting Tools"]
+  },
+  "offensive_scan_detector": {
+    "role": "Specialist",
+    "description": "Continuously monitors the environment for hostile scans, probes, pings, and reconnaissance attempts coming from external/nearby devices.",
+    "tools": ["Wireless Packet Capture", "BLE Adv/Connection Monitor", "Wi-Fi Probe Analyzer", "Network Traffic Anomaly Detector", "Ping Sweep/Port Scan Detector", "RSSI Proximity Analyzer", "Behavioral Baseline Comparator"]
+  },
+  "traffic_analysis": {
+    "role": "Specialist",
+    "description": "Analyzes active wireless traffic for suspicious behavior, payloads, and in-progress attacks.",
+    "tools": ["Deep Packet Inspection Tools", "Anomaly Detection Tools"]
+  },
+  "vuln_assessment": {
+    "role": "Specialist",
+    "description": "Evaluates fingerprinted devices against known vulnerabilities (CVEs), weak configurations, and assigns risk scores.",
+    "tools": ["Vulnerability Lookup Tools", "Threat Intelligence Tools"]
+  },
+  "neutralization": {
+    "role": "Specialist",
+    "description": "Executes targeted defensive neutralization actions (only when explicitly approved or governed by rules of engagement).",
+    "tools": ["Deauthentication Tools", "MAC Blocking Tools", "Traffic Control Tools"]
+  },
+  "forensics": {
+    "role": "Specialist",
+    "description": "Handles evidence collection, packet preservation, and forensic timeline generation for incidents.",
+    "tools": ["Packet Capture Tools", "Timeline Builder"]
+  },
+  "ble_attacker": {
+    "role": "Specialist",
+    "description": "Simulates spoofing, MITM, relay, pairing attacks, and fuzzing specifically targeting BLE infrastructure.",
+    "tools": ["BLE Spoofing Tools", "BLE MITM & Relay Tools", "BLE Fuzzer Tools", "Advertisement Injection Tools"]
+  },
+  "wifi_attacker": {
+    "role": "Specialist",
+    "description": "Simulates rogue APs, targeted deauthentication, and packet injection attacks against Wi-Fi networks.",
+    "tools": ["Deauthentication Tools", "Rogue AP Tools", "Packet Injection Tools"]
+  },
+  "iot_exploiter": {
+    "role": "Specialist",
+    "description": "Performs payload-based offensive exploitation on IoT targets (e.g., testing default credentials, protocol fuzzing, firmware manipulation).",
+    "tools": ["Credential Testing Tools", "Protocol Fuzzer Tools", "Firmware Analysis Tools"]
+  },
+  "data_viz": {
+    "role": "Meta-Specialist",
+    "description": "Generates data visualisations and analytics overlays for the command center.",
+    "tools": ["Visualization Generation Tools"]
+  }
+}

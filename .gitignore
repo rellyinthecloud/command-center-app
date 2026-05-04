@@ -1,0 +1,44 @@
+# Node / Electron
+node_modules/
+out/
+dist/
+*.local
+
+# Python
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.venv/
+**/.venv/
+.adk/
+**/.adk/
+
+# uv lockfiles (optional: commit these if you want reproducible installs)
+# uv.lock
+
+# Database
+data/*.db
+data/*.db-shm
+data/*.db-wal
+*.db
+*.db-shm
+*.db-wal
+
+# Logs
+*.log
+electron_log.txt
+
+# Build artifacts
+backups/
+_legacy/
+
+# Environment secrets — NEVER commit these
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
