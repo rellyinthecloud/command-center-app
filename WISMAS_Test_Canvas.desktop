@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=WISMAS Test Canvas
+Comment=Agent Logic Testing & Audit Dashboard
+Exec=python3 /home/relly/tandemwork/command-center-app/agents/tests/launch_dashboard.py
+Icon=/home/relly/tandemwork/command-center-app/assets/test_canvas_icon.png
+Terminal=false
+Type=Application
+Categories=Development;Security;
+Keywords=WISMAS;Testing;Cybersecurity;Audit;
